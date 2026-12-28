@@ -272,7 +272,7 @@ function telaAjustes() {
 const folha = $('#folha');
 function abre(tit, corpo, larga) {
   folha.className = larga ? 'larga' : '';
-  folha.innerHTML = h`<div class="cab"><h2 id="folha-titulo">${tit}</h2><button type="button" class="fechar" data-a="fechar" aria-label="Fechar">×</button></div>${corpo}`.s;
+  folha.innerHTML = h`<div class="cab"><h2 id="folha-titulo" tabindex="-1" autofocus>${tit}</h2><button type="button" class="fechar" data-a="fechar" aria-label="Fechar">×</button></div>${corpo}`.s;
   if (!folha.open) folha.showModal();
   folha.scrollTop = 0;
 }

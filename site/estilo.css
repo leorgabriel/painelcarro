@@ -149,6 +149,7 @@ dialog { border: 1px solid var(--risco); background: var(--placa); color: var(--
 dialog.larga { width: min(820px, calc(100vw - 24px)); }
 dialog::backdrop { background: rgb(8 9 10 / .72); }
 .cab { position: sticky; top: 0; z-index: 3; background: var(--placa); display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 22px 24px 14px; }
+#folha-titulo:focus { outline: none; }
 .fechar { border: 0; background: none; width: 44px; height: 44px; margin: -9px -10px 0 0; font-size: 26px; line-height: 1; color: var(--texto2); }
 .corpo { padding: 4px 24px 24px; display: grid; gap: 18px; }
 .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -214,7 +215,7 @@ input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: v
   .lancar button:not([data-a=ler-nota], [data-a=ler-nota] ~ :last-child) { grid-template-columns: minmax(0, 1fr); align-content: start; } .lancar button:not([data-a=ler-nota], [data-a=ler-nota] ~ :last-child) .fig { grid-row: auto; margin-bottom: 8px; }
   .l-aviso > li { grid-template-columns: 20px minmax(0, 1fr); } .l-aviso .bt { grid-column: 2; justify-self: start; }
   .compara { grid-template-columns: repeat(2, minmax(0, 1fr)); } .compara output { grid-column: 1 / -1; }
-  dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 26px 26px 0 0; border-width: 1px 0 0; }
+  dialog, dialog.larga { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 26px 26px 0 0; border-width: 1px 0 0; }
   .cab { padding: 20px 18px 12px; } .corpo { padding: 4px 18px calc(24px + env(safe-area-inset-bottom)); }
   .hist { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hist > b { display: none; } .hist > span { grid-column: 1 / -1; margin-top: 12px; }
 }
