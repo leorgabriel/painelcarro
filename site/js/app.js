@@ -24,6 +24,23 @@ const ha = (n) => (n <= 0 ? 'hoje' : n === 1 ? 'ontem' : `há ${km(n)} dias`);
 const duracao = (dias) => (dias < 60 ? `${dias} dias` : `${Math.round(dias / 30.44)} meses`);
 
 const ICONES = { vencido: '<path d="M8 1.5 15 14H1z"/><path d="M8 6v4"/>', proximo: '<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/>', ok: '<path d="m2 8.5 4 4 8-9"/>', sem: '<path d="M3 8h10"/>' };
+// Desenhos do menu, em traco de 24 px
+const FIGURAS = {
+  Painel: '<path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 14 3.5-4.5"/><circle cx="12" cy="14" r="1.2"/>',
+  Peças: '<path d="M14.6 6.4a4.3 4.3 0 0 1 5.3-1l-2.7 2.7.3 1.9 1.9.3 1.9-1.9a4.3 4.3 0 0 1-6 4.8L8.6 19.9a2.15 2.15 0 0 1-3-3l6.7-6.7a4.3 4.3 0 0 1 2.3-3.8z"/>',
+  Lançar: '<path d="M12 5v14M5 12h14"/>',
+  Custos: '<path d="M4 20h16"/><path d="M7 16v-4M12 16V5M17 16V9"/>',
+  Mais: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+  Combustível: '<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.5 20h12M5 11h9"/><path d="M14 13h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  Documentos: '<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/>',
+  Falhas: '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4M12 17h.01"/>',
+  Ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  'Ler nota com IA': '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4"/>',
+  Vencimento: '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
+  Gasto: '<rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M3.5 10.5h17M7 15h3"/>',
+};
+FIGURAS.Quilometragem = FIGURAS.Painel; FIGURAS.Abastecimento = FIGURAS.Combustível; FIGURAS.Serviço = FIGURAS.Peças; FIGURAS.Falha = FIGURAS.Falhas; FIGURAS.Arquivo = FIGURAS.Documentos;
+const figura = (n) => new Pronto(`<svg class="fig" viewBox="0 0 24 24" aria-hidden="true">${FIGURAS[n]}</svg>`);
 const ROTULO = { vencido: 'Vencido', proximo: 'Próximo', ok: 'Em dia', sem: 'Sem registro' };
 const icone = (e) => new Pronto(`<svg viewBox="0 0 16 16" aria-hidden="true">${ICONES[e]}</svg>`);
 const estado = (e) => h`<span class="estado ${e}">${icone(e)}${ROTULO[e]}</span>`;
@@ -50,13 +67,13 @@ function desenha(topo) {
   E.hoje = hojeLocal();
   const t = telaAtual();
   const link = ([k, [n]]) => h`<a href="#/${k}" ${k === t ? new Pronto('aria-current="page"') : ''}>${n}</a>`;
-  const l = Object.entries(TELAS), cel = (k) => link(l.find((x) => x[0] === k));
+  const l = Object.entries(TELAS), cel = (k) => h`<a href="#/${k}" ${k === t ? new Pronto('aria-current="page"') : ''}>${figura(TELAS[k][0])}<span>${TELAS[k][0]}</span></a>`;
   $('#app').innerHTML = h`
     <header class="topo"><span class="marca">Polo TSI</span><nav aria-label="Principal">${l.map(link)}</nav>${bt('Lançar', 'lancar', '', 'cheio')}</header>
     ${E.api.demo && h`<div class="faixa"><span>Dados de exemplo. Nada do que você mudar aqui fica salvo.</span><a class="link" href="./">Usar com os meus dados</a></div>`}
     ${E.copia && h`<div class="faixa"><span>Sem conexão. Mostrando a cópia de ${new Date(E.copia).toLocaleString('pt-BR')}.</span><button class="link" data-a="tentar">Tentar de novo</button></div>`}
     <main id="principal">${TELAS[t][1]()}</main>
-    <nav class="barra" aria-label="Principal no celular">${cel('painel')}${cel('pecas')}<button class="mais" data-a="lancar">Lançar</button>${cel('custos')}<button data-a="mais" ${!['painel', 'pecas', 'custos'].includes(t) ? new Pronto('aria-current="page"') : ''}>Mais</button></nav>`.s;
+    <nav class="barra" aria-label="Principal no celular">${cel('painel')}${cel('pecas')}<button class="mais" data-a="lancar" aria-label="Lançar">${figura('Lançar')}</button>${cel('custos')}<button data-a="mais" ${!['painel', 'pecas', 'custos'].includes(t) ? new Pronto('aria-current="page"') : ''}>${figura('Mais')}<span>Mais</span></button></nav>`.s;
   document.title = `${TELAS[t][0]} · Polo`;
   const r = $('.regua'); if (r) r.scrollLeft = 0;
   // Entra andando ao abrir o painel ou quando o km muda, nao a cada redesenho.
@@ -508,7 +525,7 @@ async function alternaPush() {
 }
 
 /* ---------- acoes ---------- */
-const menu = (l) => h`<div class="corpo"><div class="lancar">${l.map(([a, t, s]) => h`<button type="button" data-a="${a}"><strong>${t}</strong><span>${s}</span></button>`)}</div></div>`;
+const menu = (l) => h`<div class="corpo"><div class="lancar">${l.map(([a, t, s]) => h`<button type="button" data-a="${a}">${figura(t)}<strong>${t}</strong><span>${s}</span></button>`)}</div></div>`;
 const ACOES = {
   passeio: (_, b) => passeia(b), fechar: fecha, tentar: () => inicia(), configurar: fPrimeiro,
   lancar: () => abre('Lançar', menu([['ler-nota', 'Ler nota com IA', 'Foto ou PDF, e o painel preenche'], ['novo-km', 'Quilometragem', 'Só a leitura do painel'], ['novo-abastecimento', 'Abastecimento', 'Litros, preço e km'], ['novo-servico', 'Serviço', 'Troca ou revisão'], ['nova-falha', 'Falha', 'Barulho, luz ou sintoma'], ['novo-gasto', 'Gasto', 'Lavagem, pedágio e outros'], ['novo-vencimento', 'Vencimento', 'Seguro, multa ou imposto'], ['novo-arquivo', 'Arquivo', 'Nota, apólice ou foto']])),
