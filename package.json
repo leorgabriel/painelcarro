@@ -1,0 +1,16 @@
+{
+  "name": "painel-polo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node servidor.mjs",
+    "test": "node --test",
+    "regras": "node -e \"require('fs').copyFileSync('site/js/regras.js','supabase/functions/carro-avisos/regras.js')\""
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "web-push": "^4.0.0"
+  }
+}
