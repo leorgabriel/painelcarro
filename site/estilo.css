@@ -151,12 +151,17 @@ dialog::backdrop { background: rgb(8 9 10 / .72); }
 .cab { position: sticky; top: 0; z-index: 3; background: var(--placa); display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 22px 24px 14px; }
 .fechar { border: 0; background: none; width: 44px; height: 44px; margin: -9px -10px 0 0; font-size: 26px; line-height: 1; color: var(--texto2); }
 .corpo { padding: 4px 24px 24px; display: grid; gap: 18px; }
-.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.campos:not(:has(small)) > .campo { align-content: end; }
 .campo { display: grid; gap: 6px; align-content: start; min-width: 0; font-size: 15px; }
 .campo.todo { grid-column: 1 / -1; }
 .campo small { color: var(--texto2); font-size: 13px; line-height: 1.4; }
 input, select, textarea { width: 100%; min-width: 0; min-height: 46px; background: var(--fundo); border: 1px solid #495056; border-radius: 12px; padding: 9px 12px; font-size: 16px; color-scheme: dark; }
 textarea { min-height: 84px; resize: vertical; }
+/* No iPhone a data tem largura propria e passa da coluna: sem aparencia nativa e em letra condensada, cabe "27 de dez. de 2026" */
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; max-width: 100%; font-stretch: 82%; }
+input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.5em; }
+input[type=file] { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 input::placeholder { color: var(--texto3); }
 input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--platina); flex: none; }
 .check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
@@ -167,15 +172,15 @@ input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: v
 .lendo { display: flex; align-items: center; gap: 12px; color: var(--texto2); }
 .lendo i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--risco); border-top-color: var(--platina); animation: gira 1s linear infinite; }
 @keyframes gira { to { transform: rotate(1turn); } }
-.lancar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lancar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .lancar button { text-align: left; background: var(--placa2); border: 1px solid transparent; border-radius: 20px; padding: 14px 16px; min-height: 76px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-content: center; align-items: center; line-height: 1.35; transition: background .15s, transform .15s; }
 .lancar .fig { grid-row: 1 / 3; }
 .fig { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .lancar [data-a=ler-nota] { grid-column: 1 / -1; background: var(--claro); color: var(--grafite); } .lancar [data-a=ler-nota] span { color: #3b4247; }
 .lancar button:hover { background: #353b3f; } .lancar [data-a=ler-nota] ~ :last-child { grid-column: 1 / -1; } .lancar [data-a=ler-nota]:hover { background: #e6eaec; }
 .lancar strong { display: block; font-weight: 600; } .lancar span { font-size: 14px; color: var(--texto2); }
-.peca-linha { display: grid; grid-template-columns: 1.5fr 1fr .8fr 1fr 44px; gap: 10px; align-items: end; padding-bottom: 14px; border-bottom: 1px solid var(--risco); }
-.hist { display: grid; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr; gap: 10px 14px; align-items: center; font-size: 15px; }
+.peca-linha { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr) 44px; gap: 10px; align-items: end; padding-bottom: 14px; border-bottom: 1px solid var(--risco); }
+.hist { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; align-items: center; font-size: 15px; }
 #recado { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--base) + 84px); transform: translate(-50%, 20px); background: var(--platina); color: var(--grafite); font-weight: 550; padding: 11px 20px; border-radius: 99px; opacity: 0; pointer-events: none; transition: .2s; max-width: calc(100vw - 32px); }
 #recado.on { opacity: 1; transform: translate(-50%, 0); }
 #recado.mal { background: var(--vencido); color: #1c0d0a; }
@@ -203,14 +208,14 @@ input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: v
   .dupla { grid-template-columns: 1fr; }
   .l-peca > li { grid-template-columns: minmax(0, 1fr) auto; }
   .l-peca .desgaste, .l-peca .prazo { grid-column: 1 / -1; } .l-peca .desgaste { order: 3; } .l-peca .prazo { order: 4; }
-  .peca-linha { grid-template-columns: 1fr 1fr; } .peca-linha .campo:first-child { grid-column: 1 / -1; }
+  .peca-linha { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; } .peca-linha .campo:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) {
   .lancar button:not([data-a=ler-nota], [data-a=ler-nota] ~ :last-child) { grid-template-columns: minmax(0, 1fr); align-content: start; } .lancar button:not([data-a=ler-nota], [data-a=ler-nota] ~ :last-child) .fig { grid-row: auto; margin-bottom: 8px; }
   .l-aviso > li { grid-template-columns: 20px minmax(0, 1fr); } .l-aviso .bt { grid-column: 2; justify-self: start; }
-  .compara { grid-template-columns: 1fr 1fr; } .compara output { grid-column: 1 / -1; }
+  .compara { grid-template-columns: repeat(2, minmax(0, 1fr)); } .compara output { grid-column: 1 / -1; }
   dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 26px 26px 0 0; border-width: 1px 0 0; }
   .cab { padding: 20px 18px 12px; } .corpo { padding: 4px 18px calc(24px + env(safe-area-inset-bottom)); }
-  .hist { grid-template-columns: 1fr 1fr; } .hist > b, .hist > span:first-child { grid-column: 1 / -1; }
+  .hist { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hist > b { display: none; } .hist > span { grid-column: 1 / -1; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
