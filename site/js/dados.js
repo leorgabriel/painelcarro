@@ -14,6 +14,11 @@ export function criarNuvem() {
       if (p.length < 1000) return linhas;
     }
   }
+  async function chama(nome, body, padrao) {
+    const { data, error } = await sb.functions.invoke(nome, { body });
+    if (error) { let m; try { m = (await error.context.json()).erro; } catch { /* sem detalhe */ } throw new Error(m || padrao); }
+    return data;
+  }
   return {
     async sessao() { return (await sb.auth.getSession()).data.session; },
     async entrar(email, password) { ok(await sb.auth.signInWithPassword({ email, password })); },
@@ -44,11 +49,8 @@ export function criarNuvem() {
     },
     async linkArquivo(a) { return ok(await sb.storage.from('carro').createSignedUrl(a.caminho, 300)).signedUrl; },
     async apagarArquivo(a) { ok(await sb.storage.from('carro').remove([a.caminho])); await this.apagar('arquivo', a.id); },
-    async funcao(body) {
-      const { data, error } = await sb.functions.invoke('carro-avisos', { body });
-      if (error) { let m; try { m = (await error.context.json()).erro; } catch { /* sem detalhe */ } throw new Error(m || 'O servidor de avisos não respondeu.'); }
-      return data;
-    },
+    funcao: (body) => chama('carro-avisos', body, 'O servidor de avisos não respondeu.'),
+    lerNota: (arquivos) => chama('carro-nota', { arquivos }, 'A leitura não respondeu. Confira a internet e tente de novo.'),
   };
 }
 
@@ -75,6 +77,12 @@ export function criarDemo(d) {
     async enviarArquivo(f, info) { return this.salvar('arquivo', { ...info, url: URL.createObjectURL(f), tamanho: f.size, tipo_mime: f.type }); },
     async linkArquivo(a) { if (!a.url) throw new Error('Este comprovante é só um exemplo.'); return a.url; },
     async apagarArquivo(a) { return this.apagar('arquivo', a.id); },
+    async lerNota() {
+      await new Promise((r) => setTimeout(r, 900));
+      const it = (n) => d.item.find((x) => x.nome.startsWith(n)), p = (n, marca, custo, garantia_meses = null) => ({ item_id: it(n)?.id ?? null, nome: n, marca, custo, garantia_meses });
+      const r = { tipo: 'servico', km: null, estabelecimento: 'Oficina Exemplo', total: 0, mao_de_obra: 0, pecas: [], litros: null, combustivel: 'gasolina', categoria: 'Outros', descricao: null };
+      return { observacoes: ['Resultado de exemplo: no modo de demonstração nenhuma nota é lida.'], registros: [{ ...r, data: '2026-10-05', total: 530, mao_de_obra: 120, pecas: [p('Óleo e filtro', 'Castrol 5W40 508 88', 330), p('Filtro de cabine', 'Mann', 80, 3)] }, { ...r, tipo: 'abastecimento', data: '2026-10-06', estabelecimento: 'Posto Exemplo', total: 244.8, litros: 40 }, { ...r, tipo: 'gasto', data: null, total: 60, categoria: 'Lavagem', descricao: 'Lavagem completa' }] };
+    },
     async funcao() { throw new Error('Notificações e e-mail só funcionam depois de entrar na sua conta.'); },
   };
 }

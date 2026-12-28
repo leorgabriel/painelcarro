@@ -64,15 +64,15 @@ section > header { display: flex; justify-content: space-between; align-items: b
 .medidas dd { font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.2; }
 
 /* o Polo estaciona sobre a regua, no km de hoje */
-.pista { position: relative; height: 82px; overflow: hidden; }
+.pista { position: relative; height: 112px; overflow: hidden; }
 .regua .pista { min-width: 1080px; }
-.carro { position: absolute; bottom: -2px; width: 236px; padding: 0; border: 0; background: none; line-height: 0; }
+.carro { position: absolute; bottom: -1px; width: 316px; padding: 0; border: 0; background: none; line-height: 0; }
 .carro:focus-visible { outline-offset: -3px; }
 .polo { display: block; width: 100%; height: auto; overflow: visible; }
 .polo .gira { transform-box: view-box; transform-origin: 0 0; }
 .polo .carroceria { transform-box: fill-box; transform-origin: 50% 90%; }
-.entrada .pista { height: clamp(96px, 17vw, 168px); }
-.entrada .carro { width: clamp(270px, 48vw, 480px); right: var(--margem); bottom: -3px; }
+.entrada .pista { height: clamp(104px, 18vw, 182px); }
+.entrada .carro { width: clamp(290px, 50vw, 520px); right: var(--margem); bottom: -1px; }
 
 /* regua: a peca central */
 .regua { overflow-x: auto; margin: 0 calc(var(--margem) * -1); scrollbar-width: thin; scrollbar-color: var(--risco) transparent; }
@@ -160,8 +160,13 @@ input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: v
 .pe { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding-top: 4px; }
 .pe .esq { margin-right: auto; }
 .erro { color: var(--vencido); font-size: 15px; }
+.conferir { display: grid; gap: 6px; padding: 12px 16px; background: var(--placa2); border-radius: 6px; font-size: 15px; color: var(--proximo); }
+.lendo { display: flex; align-items: center; gap: 12px; color: var(--texto2); }
+.lendo i { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 2px solid var(--risco); border-top-color: var(--platina); animation: gira 1s linear infinite; }
+@keyframes gira { to { transform: rotate(1turn); } }
 .lancar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lancar button { text-align: left; background: var(--placa2); border: 1px solid transparent; border-radius: 8px; padding: 14px 16px; min-height: 76px; }
+.lancar [data-a=ler-nota] { grid-column: 1 / -1; background: var(--metal); color: var(--grafite); } .lancar [data-a=ler-nota] span { color: #3b4247; }
 .lancar button:hover { border-color: #596168; }
 .lancar strong { display: block; font-weight: 600; } .lancar span { font-size: 14px; color: var(--texto2); }
 .peca-linha { display: grid; grid-template-columns: 1.5fr 1fr .8fr 1fr 44px; gap: 10px; align-items: end; padding-bottom: 14px; border-bottom: 1px solid var(--risco); }

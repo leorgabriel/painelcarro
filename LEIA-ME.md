@@ -36,3 +36,15 @@ Os avisos saem todo dia às 8h. Cada um é enviado uma vez por etapa (próximo, 
 - `site/js/plano.js`: plano inicial de manutenção e calendário de Minas Gerais.
 - `npm test` roda os testes dos cálculos.
 - `supabase/migrations`: já aplicadas no banco.
+
+## Ligar a leitura de notas com IA
+
+1. Em https://platform.claude.com, crie uma conta, coloque crédito em Billing, defina um limite mensal de gasto e crie uma chave de API. A cobrança é separada da assinatura do Claude.
+2. No Supabase, em Edge Functions, Secrets, crie `ANTHROPIC_API_KEY` com a chave. Não coloque a chave em nenhum arquivo.
+3. No painel, Lançar, Ler nota com IA.
+
+A função `carro-nota` usa o modelo Claude Opus 5.6, que exige retenção dos dados por 30 dias na Anthropic. Ela só lê: nada é gravado antes de você conferir e salvar.
+
+## Créditos
+
+A carroceria do carro (`site/img/polo.webp`) é adaptada de [2019 Volkswagen Polo SEL TSI, Side](https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_SEL_TSI_-_999cc_1.0_(115PS)_Petrol_-_Flash_Red_-_03-2024,_Side.jpg), de Harvey Bold, sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0). Foi recortada, pintada de cinza, teve os vidros escurecidos e as rodas trocadas por um desenho.

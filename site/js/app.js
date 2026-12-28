@@ -3,6 +3,7 @@ import { PLANO, SISTEMAS, vencimentosMG } from './plano.js';
 import { criarNuvem, criarDemo } from './dados.js';
 import { dadosDemo } from './demo.js';
 import { POLO, chega, passeia } from './polo.js';
+import { prepara, base64 } from './nota.js';
 
 /* ---------- base ---------- */
 const $ = (s, e = document) => e.querySelector(s);
@@ -96,7 +97,7 @@ function regua(u, sits) {
   const alt = (fundo + 1) * 50 + 20, risca = [];
   for (let k = ini; k <= fim; k += 250) if (k > ini && k < fim) risca.push(h`<i class="t ${k % 1000 === 0 ? 'g' : ''}" style="left:${pc(x(k))}">${k % 2000 === 0 && (k < u.km - 700 || k > u.km + 2100) && h`<span>${km(k)}</span>`}</i>`);
   return h`<div class="regua" tabindex="0" role="group" aria-label="Próximas trocas na escala de quilometragem">
-    <div class="pista"><button type="button" class="carro" data-a="passeio" aria-label="Dar uma volta com o Polo" style="left:max(8px, calc(${pc(x(u.km))} - 118px))">${new Pronto(POLO)}</button></div>
+    <div class="pista"><button type="button" class="carro" data-a="passeio" aria-label="Dar uma volta com o Polo" style="left:max(8px, calc(${pc(x(u.km))} - 158px))">${new Pronto(POLO)}</button></div>
     <div class="fita" style="height:${74 + alt}px">
       <div class="metal">${risca}<div class="hoje" style="left:${pc(x(u.km))}"><b>Hoje, ${km(u.km)} km</b></div></div>
       ${pinos.map((p) => h`<i class="haste ${p.cls}" style="left:${pc(p.x)};height:${p.t * 50 + 54}px"></i>`)}
@@ -147,7 +148,7 @@ function telaPecas() {
   const l = E.filtro === 'Todas' ? s : s.filter((x) => x.item.sistema === E.filtro);
   const serv = [...E.d.servico].sort((a, b) => b.data.localeCompare(a.data)), inativos = E.d.item.filter((i) => !i.ativo);
   const dur = E.d.item.map((i) => ({ i, l: C.durabilidade(E.d, i) })).filter((x) => x.l.length);
-  return h`${titulo('Peças e manutenção', 'A barra mostra quanto do intervalo já foi usado, por km ou por tempo, o que chegar primeiro.', [bt('Novo item', 'novo-item'), bt('Registrar serviço', 'novo-servico', '', 'cheio')])}
+  return h`${titulo('Peças e manutenção', 'A barra mostra quanto do intervalo já foi usado, por km ou por tempo, o que chegar primeiro.', [bt('Novo item', 'novo-item'), bt('Ler nota', 'ler-nota'), bt('Registrar serviço', 'novo-servico', '', 'cheio')])}
   ${sem > 0 && h`<div class="faixa" style="margin:0 0 24px"><span>${sem} ${sem === 1 ? 'item ainda não tem' : 'itens ainda não têm'} registro da última vez.</span><button class="link" data-a="historico">Preencher histórico</button></div>`}
   <div class="filtros" style="margin-bottom:18px">${['Todas', ...SISTEMAS.filter((x) => s.some((y) => y.item.sistema === x))].map((f) => h`<button data-a="filtro" data-id="${f}" aria-pressed="${f === E.filtro}">${f}</button>`)}</div>
   <ul class="lista l-peca">${l.map(linhaPeca)}</ul>
@@ -247,7 +248,7 @@ function telaAjustes() {
   </div><div>
     <section style="margin-top:0"><header><h2>Seus dados</h2></header><p class="suave">Baixe uma cópia de tudo que está registrado, menos os arquivos anexados.</p><div class="acoes" style="margin-top:14px">${bt('Baixar cópia', 'exportar')}${!E.api.demo && bt('Sair da conta', 'sair')}</div></section>
     <section><header><h2>Leituras de km</h2>${bt('Nova leitura', 'novo-km')}</header><ul class="lista l-par">${ks.slice(0, 30).map((k) => h`<li><button class="abre num" data-a="km" data-id="${k.id}">${km(k.km)} km</button><span class="mini">${data(k.data)}</span></li>`)}</ul></section>
-  </div></div>`;
+  </div></div><p class="mini" style="margin-top:48px">Imagem do carro adaptada de <a href="https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_SEL_TSI_-_999cc_1.0_(115PS)_Petrol_-_Flash_Red_-_03-2024,_Side.jpg" target="_blank" rel="noopener noreferrer">foto de Harvey Bold</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>`;
 }
 
 /* ---------- formularios ---------- */
@@ -292,13 +293,15 @@ function le(form, campos) {
   }
   return o;
 }
-function formulario({ tit, campos, v, texto, salvar, rot = 'Salvar', apagar, larga, extra, antes }) {
+function formulario({ tit, campos, v, texto, salvar, rot = 'Salvar', apagar, larga, extra, antes, depois, pular }) {
   abre(tit, h`<form class="corpo">${texto && h`<p class="suave">${texto}</p>`}${antes}<div class="campos">${campos.map((c) => campo(c, v))}</div>${extra}<p class="erro" role="alert" hidden></p>
-    <div class="pe">${apagar && h`<button type="button" class="bt perigo esq" data-apagar>Apagar</button>`}<button type="button" class="bt" data-a="fechar">Cancelar</button><button class="bt cheio">${rot}</button></div></form>`, larga);
+    <div class="pe">${apagar && h`<button type="button" class="bt perigo esq" data-apagar>Apagar</button>`}${pular ? h`<button type="button" class="bt" data-pular>Pular</button>` : h`<button type="button" class="bt" data-a="fechar">Cancelar</button>`}<button class="bt cheio">${rot}</button></div></form>`, larga);
+  if (pular) $('[data-pular]', folha).onclick = () => { fecha(); pular(); };
   const f = $('form', folha), er = $('.erro', f), falha = (e) => { er.textContent = explica(e); er.hidden = false; er.scrollIntoView({ block: 'nearest' }); };
   f.onsubmit = async (ev) => {
     ev.preventDefault(); er.hidden = true; const b = $('.pe .cheio', f); if (b.disabled) return; b.disabled = true;
-    try { const msg = await salvar(le(f, campos), f); fecha(); recado(msg || 'Salvo'); await recarrega(); } catch (e) { falha(e); } finally { b.disabled = false; }
+    try { const msg = await salvar(le(f, campos), f); fecha(); recado(msg || 'Salvo'); await recarrega(); } catch (e) { falha(e); return; } finally { b.disabled = false; }
+    if (depois) try { await depois(); } catch (e) { recado(explica(e), true); }
   };
   const ap = $('[data-apagar]', f);
   if (ap) ap.onclick = async () => {
@@ -322,11 +325,11 @@ const cData = { n: 'data', r: 'Data', t: 'data', obr: 1, passado: 1 }, cKm = { n
 
 function simples(t, tit, campos, id, extra = {}) {
   const v = id ? acha(t, id) : { data: E.hoje, ...extra.v };
-  formulario({ tit, campos, v, texto: extra.texto, salvar: async (o) => { if ('km' in o) confereKm(o, t, id); extra.valida?.(o); await E.api.salvar(t, { ...o, ...(id && { id }) }); return extra.msg; }, apagar: id && (() => E.api.apagar(t, id)) });
+  formulario({ tit: extra.tit || tit, campos, v, texto: extra.texto, antes: extra.antes, depois: extra.depois, pular: extra.pular, salvar: async (o) => { if ('km' in o) confereKm(o, t, id); extra.valida?.(o); await E.api.salvar(t, { ...o, ...(id && { id }) }); return extra.msg; }, apagar: id && (() => E.api.apagar(t, id)) });
 }
 const fKm = (id) => simples('km', id ? 'Editar leitura' : 'Atualizar quilometragem', [cKm, cData], id, { texto: id ? null : `Última leitura: ${km(kmAgora())} km.` });
-const fAbast = (id) => simples('abastecimento', id ? 'Editar abastecimento' : 'Abastecimento', [cKm, cData, { n: 'combustivel', r: 'Combustível', t: 'sel', op: { gasolina: 'Gasolina', etanol: 'Etanol' } }, { n: 'litros', r: 'Litros', t: 'dec', obr: 1 }, { n: 'total', r: 'Total pago (R$)', t: 'moeda', obr: 1 }, { n: 'posto', r: 'Posto' }, { n: 'tanque_cheio', r: 'Enchi o tanque', t: 'check', v: true }], id, { v: { combustivel: [...E.d.abastecimento].sort((a, b) => b.km - a.km)[0]?.combustivel || 'gasolina' }, valida: (o) => { if (!o.litros) throw new Error('Informe quantos litros entraram.'); if (o.litros > 120) throw new Error('Mais de 120 litros não cabe no tanque. Confira os litros.'); } });
-const fGasto = (id) => simples('gasto', id ? 'Editar gasto' : 'Novo gasto', [{ n: 'descricao', r: 'Descrição', obr: 1, todo: 1 }, { n: 'valor', r: 'Valor (R$)', t: 'moeda', obr: 1 }, cData, { n: 'categoria', r: 'Categoria', t: 'sel', op: ['Lavagem', 'Estacionamento', 'Pedágio', 'Acessórios', 'Outros'] }], id, { texto: id ? null : 'Para lavagem, pedágio, estacionamento e acessórios. Peças e oficina entram em “Serviço”.' });
+const fAbast = (id, ex) => simples('abastecimento', id ? 'Editar abastecimento' : 'Abastecimento', [cKm, cData, { n: 'combustivel', r: 'Combustível', t: 'sel', op: { gasolina: 'Gasolina', etanol: 'Etanol' } }, { n: 'litros', r: 'Litros', t: 'dec', obr: 1 }, { n: 'total', r: 'Total pago (R$)', t: 'moeda', obr: 1 }, { n: 'posto', r: 'Posto' }, { n: 'tanque_cheio', r: 'Enchi o tanque', t: 'check', v: true }], id, { v: { combustivel: [...E.d.abastecimento].sort((a, b) => b.km - a.km)[0]?.combustivel || 'gasolina', ...ex?.v }, tit: ex?.tit, texto: ex?.texto, antes: ex?.antes, depois: ex?.depois, pular: ex?.pular, valida: (o) => { if (!o.litros) throw new Error('Informe quantos litros entraram.'); if (o.litros > 120) throw new Error('Mais de 120 litros não cabe no tanque. Confira os litros.'); } });
+const fGasto = (id, ex) => simples('gasto', id ? 'Editar gasto' : 'Novo gasto', [{ n: 'descricao', r: 'Descrição', obr: 1, todo: 1 }, { n: 'valor', r: 'Valor (R$)', t: 'moeda', obr: 1 }, cData, { n: 'categoria', r: 'Categoria', t: 'sel', op: ['Lavagem', 'Estacionamento', 'Pedágio', 'Acessórios', 'Outros'] }], id, { texto: id ? null : 'Para lavagem, pedágio, estacionamento e acessórios. Peças e oficina entram em “Serviço”.', ...ex });
 const fFalha = (id) => simples('falha', id ? 'Editar falha' : 'Anotar falha', [{ n: 'titulo', r: 'O que aconteceu', obr: 1, todo: 1, ph: 'Ex.: chiado ao frear' }, cData, { ...cKm, obr: 0, v: id ? undefined : kmAgora() }, { n: 'gravidade', r: 'Gravidade', t: 'sel', op: GRAV, v: 'media', d: 'As graves geram aviso até serem resolvidas.' }, { n: 'situacao', r: 'Situação', t: 'sel', op: SITF, v: 'aberta' }, { n: 'codigo_obd', r: 'Código do scanner', ph: 'Ex.: P0302' }, { n: 'descricao', r: 'Quando acontece', t: 'area' }, ...(id && acha('falha', id).situacao === 'resolvida' ? [{ n: 'resolvida_em', r: 'Resolvida em', t: 'data', passado: 1 }, { n: 'solucao', r: 'Como foi resolvida', t: 'area' }] : [])], id, { valida: (o) => { if (o.situacao === 'resolvida') o.resolvida_em ||= E.hoje; else { o.resolvida_em = null; o.solucao = null; } } });
 function fResolver(id) {
   formulario({ tit: 'Resolver falha', texto: acha('falha', id).titulo, v: { resolvida_em: E.hoje }, campos: [{ n: 'resolvida_em', r: 'Resolvida em', t: 'data', obr: 1, passado: 1 }, { n: 'solucao', r: 'Como foi resolvida', t: 'area' }], rot: 'Marcar como resolvida', salvar: (o) => E.api.salvar('falha', { ...o, id, situacao: 'resolvida' }).then(() => 'Falha resolvida') });
@@ -363,17 +366,17 @@ function verPeca(id) {
     ${hist.length > 0 && h`<div><h3>Histórico</h3><ul class="lista l-par" style="margin-top:8px">${hist.map((x) => h`<li><div class="txt"><button class="abre" data-a="servico" data-id="${x.servico_id}">${data(x.data)}, ${km(x.km)} km</button><p>${[x.marca, x.oficina, x.garantia_ate && `garantia até ${data(x.garantia_ate)}`].filter(Boolean).join(', ')}</p></div><span class="num">${reais(x.custo)}</span></li>`)}</ul></div>`}
     <div class="pe">${bt('Editar item', 'editar-item', id, 'esq')}${bt('Registrar', 'servico-item', id, 'cheio')}</div></div>`);
 }
-function fServico(id, itemId) {
-  const s = id ? acha('servico', id) : { data: E.hoje, km: kmAgora() };
-  let itens = id ? E.d.servico_item.filter((i) => i.servico_id === id) : [{ item_id: itemId || '' }];
+function fServico(id, itemId, pre) {
+  const s = id ? acha('servico', id) : pre?.v || { data: E.hoje, km: kmAgora() };
+  let itens = id ? E.d.servico_item.filter((i) => i.servico_id === id) : pre?.itens || [{ item_id: itemId || '' }];
   const op = E.d.item.filter((i) => i.ativo || itens.some((x) => x.item_id === i.id)).sort((a, b) => a.nome.localeCompare(b.nome));
   const linha = (i) => h`<div class="peca-linha"><label class="campo">Peça ou item<select data-c="item_id"><option value="">Outro (escreva na marca)</option>${op.map((o) => h`<option value="${o.id}" ${o.id === i.item_id ? new Pronto('selected') : ''}>${o.nome}</option>`)}</select></label><label class="campo">Marca ou modelo<input data-c="marca" maxlength="120" value="${i.marca ?? ''}"></label><label class="campo">Valor (R$)<input data-c="custo" inputmode="decimal" value="${i.custo ? dec(i.custo, 2) : ''}"></label><label class="campo">Garantia até<input data-c="garantia_ate" type="date" value="${i.garantia_ate ?? ''}"></label><button type="button" class="fechar" style="margin:0" data-tirar aria-label="Remover peça">×</button></div>`;
-  const f = formulario({ tit: id ? 'Editar serviço' : 'Registrar serviço', larga: true, v: s, campos: [cData, cKm, { n: 'oficina', r: 'Oficina' }, { n: 'mao_de_obra', r: 'Mão de obra (R$)', t: 'moeda' }, { n: 'obs', r: 'Observações', t: 'area' }],
-    antes: h`<div style="display:grid;gap:14px"><div data-linhas style="display:grid;gap:14px">${itens.map(linha)}</div><button type="button" class="link" data-mais style="justify-self:start">Adicionar outra peça</button></div>`,
+  const f = formulario({ tit: pre?.tit || (id ? 'Editar serviço' : 'Registrar serviço'), larga: true, v: s, texto: pre?.texto, depois: pre?.depois, pular: pre?.pular, campos: [cData, cKm, { n: 'oficina', r: 'Oficina' }, { n: 'mao_de_obra', r: 'Mão de obra (R$)', t: 'moeda' }, { n: 'obs', r: 'Observações', t: 'area' }],
+    antes: h`${pre?.antes}<div style="display:grid;gap:14px"><div data-linhas style="display:grid;gap:14px">${itens.map(linha)}</div><button type="button" class="link" data-mais style="justify-self:start">Adicionar outra peça</button></div>`,
     salvar: async (o, form) => {
       confereKm(o, 'servico', id);
       const l = [...form.querySelectorAll('.peca-linha')].map((x) => { const g = (n) => $(`[data-c=${n}]`, x).value.trim(), it = E.d.item.find((y) => y.id === g('item_id')); return { item_id: it?.id || null, nome: it?.nome || g('marca'), marca: it ? g('marca') || null : null, custo: numero(g('custo'), 'moeda') ?? 0, garantia_ate: g('garantia_ate') || null }; }).filter((x) => x.nome);
-      if (!l.length) throw new Error('Escolha pelo menos uma peça ou escreva o que foi feito.');
+      if (!l.length && !(pre && o.mao_de_obra)) throw new Error('Escolha pelo menos uma peça ou escreva o que foi feito.');
       await E.api.salvarServico({ ...o, mao_de_obra: o.mao_de_obra ?? 0, ...(id && { id }) }, l);
       return 'Serviço registrado';
     }, apagar: id && (() => E.api.apagar('servico', id)) });
@@ -397,6 +400,60 @@ function fArquivo(id) {
   const c = [{ n: 'nome', r: 'Nome', obr: 1, todo: 1, ph: 'Ex.: nota da troca de óleo' }, { n: 'categoria', r: 'Categoria', t: 'sel', op: ['Nota fiscal', 'Garantia', 'Seguro', 'CRLV', 'Multa', 'Foto', 'Outro'] }, { ...cData, passado: 0 }];
   formulario({ tit: id ? 'Editar arquivo' : 'Guardar arquivo', v: id ? acha('arquivo', id) : { data: E.hoje }, campos: id ? c : [{ n: 'arquivo', r: 'Foto ou PDF, até 10 MB', t: 'arq', obr: 1, todo: 1 }, ...c], rot: id ? 'Salvar' : 'Guardar',
     salvar: async ({ arquivo, ...o }) => { if (id) return void (await E.api.salvar('arquivo', { ...o, id })); if (arquivo.size > 10485760) throw new Error('O arquivo passa de 10 MB.'); await E.api.enviarArquivo(arquivo, o); return 'Arquivo guardado'; }, apagar: id && (() => E.api.apagarArquivo(acha('arquivo', id))) });
+}
+
+/* ---------- leitura de nota ---------- */
+function fNota() {
+  abre('Ler nota com IA', h`<form class="corpo"><p class="suave">Fotografe a nota, o recibo, o cupom do posto ou uma lista de revisões antigas. O painel preenche os lançamentos e você confere antes de salvar.</p>
+    <div class="campo todo"><label for="c-notas">Fotos ou PDF, até 8 páginas do mesmo documento</label><input type="file" id="c-notas" multiple required accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"></div>
+    <label class="check"><input type="checkbox" name="guardar" checked>Guardar também em Documentos</label>
+    <p class="mini">Os arquivos vão para a Anthropic, que pode guardá-los por 30 dias. Cada leitura custa alguns centavos de dólar na sua conta da API.</p>
+    <p class="erro" role="alert" hidden></p><p class="lendo" role="status" hidden><i></i><span></span></p>
+    <div class="pe"><button type="button" class="bt" data-a="fechar">Cancelar</button><button class="bt cheio">Ler nota</button></div></form>`);
+  const f = $('form', folha), er = $('.erro', f), st = $('.lendo', f), b = $('.cheio', f);
+  f.onsubmit = async (ev) => {
+    ev.preventDefault(); const l = [...$('#c-notas').files]; er.hidden = true;
+    const diz = (t) => { st.hidden = !t; $('span', st).textContent = t || ''; };
+    b.disabled = true;
+    try {
+      if (l.length > 8) throw new Error('Escolha no máximo 8 arquivos por vez.');
+      diz('Preparando os arquivos'); const arq = []; for (const x of l) arq.push(await prepara(x));
+      if (arq.reduce((t, x) => t + x.size, 0) > 10e6) throw new Error('Os arquivos passam de 10 MB no total. Envie menos páginas por vez.');
+      diz('Lendo a nota. Pode levar até dois minutos.');
+      const r = await E.api.lerNota(await Promise.all(arq.map(async (x) => ({ tipo: x.type, dados: await base64(x) }))));
+      if (!f.isConnected || !folha.open) return; // fechou enquanto lia
+      if (!r.registros.length) throw new Error(r.observacoes.join(' ') || 'Não encontrei nada do carro neste documento.');
+      confereNota(r, f.guardar.checked ? arq : []);
+    } catch (e) { er.textContent = explica(e); er.hidden = false; } finally { b.disabled = false; diz(); }
+  };
+}
+// Um registro por vez, no mesmo formulario do lancamento manual. O arquivo so e guardado se algo for salvo.
+function confereNota({ registros, observacoes }, arq) {
+  let i = 0, salvos = 0;
+  const guarda = async () => {
+    if (!salvos || !arq.length) return;
+    const p = registros.find((r) => r.estabelecimento || r.data) || {}, n = ['Nota', p.estabelecimento, registros.length === 1 && p.data && data(p.data)].filter(Boolean).join(', ').slice(0, 150);
+    for (const [k, a] of arq.entries()) await E.api.enviarArquivo(a, { nome: arq.length > 1 ? `${n} (${k + 1})` : n, categoria: 'Nota fiscal', data: p.data || E.hoje });
+    await recarrega();
+  };
+  const fim = async () => { await guarda(); recado(salvos ? `${salvos} ${salvos === 1 ? 'lançamento salvo' : 'lançamentos salvos'} da nota` : 'Nada foi salvo'); };
+  const mostra = () => {
+    if (i >= registros.length) return fim();
+    const r = registros[i++], n = registros.length > 1 ? `, ${i} de ${registros.length}` : '', av = [];
+    if (i === 1) av.push(...observacoes);
+    const est = r.km == null && r.data && r.tipo !== 'gasto' ? C.kmEm(E.d, r.data) : null, k = r.km ?? est;
+    if (!r.data) av.push('A data não apareceu na nota. Preencha antes de salvar.');
+    if (r.tipo !== 'gasto' && r.km == null) av.push(est != null ? 'A nota não traz o km. Este é estimado pelas suas leituras.' : 'A nota não traz o km. Preencha com o valor aproximado.');
+    const soma = r.mao_de_obra + r.pecas.reduce((t, p) => t + p.custo, 0);
+    if (r.tipo === 'servico' && r.total != null && Math.abs(soma - r.total) > 0.05) av.push(`Os itens somam ${reais(soma)}, mas a nota mostra ${reais(r.total)}.`);
+    const total = r.tipo === 'servico' ? soma : r.total;
+    if (total && C.gastos(E.d).some((g) => g.data === r.data && Math.abs(g.valor - total) < 0.01)) av.push('Já existe um lançamento com esta data e este valor. Pode ser repetido.');
+    const ex = { antes: av.length > 0 && h`<ul class="conferir">${av.map((a) => h`<li>${a}</li>`)}</ul>`, texto: 'Confira o que foi lido e corrija o que precisar.', depois: () => { salvos++; return mostra(); }, pular: () => Promise.resolve(mostra()).catch((e) => recado(explica(e), true)) };
+    if (r.tipo === 'abastecimento') return fAbast(null, { ...ex, tit: 'Abastecimento da nota' + n, v: { data: r.data, km: k, litros: r.litros, total: r.total, combustivel: r.combustivel, posto: r.estabelecimento } });
+    if (r.tipo === 'gasto') return fGasto(null, { ...ex, tit: 'Gasto da nota' + n, v: { data: r.data, descricao: r.descricao || r.estabelecimento, valor: r.total, categoria: r.categoria } });
+    fServico(null, null, { ...ex, tit: 'Serviço da nota' + n, v: { data: r.data, km: k, oficina: r.estabelecimento, mao_de_obra: r.mao_de_obra || null, obs: r.km == null && est != null ? 'Km estimado.' : null }, itens: r.pecas.map((p) => ({ ...p, garantia_ate: p.garantia_meses && r.data ? C.somaMeses(r.data, p.garantia_meses) : null })) });
+  };
+  mostra();
 }
 const FINAIS = { '': 'Escolha', ...Object.fromEntries([...'1234567890'].map((n) => [' ' + n, n])) };
 function fCarro() {
@@ -454,10 +511,10 @@ async function alternaPush() {
 const menu = (l) => h`<div class="corpo"><div class="lancar">${l.map(([a, t, s]) => h`<button type="button" data-a="${a}"><strong>${t}</strong><span>${s}</span></button>`)}</div></div>`;
 const ACOES = {
   passeio: (_, b) => passeia(b), fechar: fecha, tentar: () => inicia(), configurar: fPrimeiro,
-  lancar: () => abre('Lançar', menu([['novo-km', 'Quilometragem', 'Só a leitura do painel'], ['novo-abastecimento', 'Abastecimento', 'Litros, preço e km'], ['novo-servico', 'Serviço', 'Troca ou revisão'], ['nova-falha', 'Falha', 'Barulho, luz ou sintoma'], ['novo-gasto', 'Gasto', 'Lavagem, pedágio e outros'], ['novo-vencimento', 'Vencimento', 'Seguro, multa ou imposto'], ['novo-arquivo', 'Arquivo', 'Nota, apólice ou foto']])),
+  lancar: () => abre('Lançar', menu([['ler-nota', 'Ler nota com IA', 'Foto ou PDF, e o painel preenche'], ['novo-km', 'Quilometragem', 'Só a leitura do painel'], ['novo-abastecimento', 'Abastecimento', 'Litros, preço e km'], ['novo-servico', 'Serviço', 'Troca ou revisão'], ['nova-falha', 'Falha', 'Barulho, luz ou sintoma'], ['novo-gasto', 'Gasto', 'Lavagem, pedágio e outros'], ['novo-vencimento', 'Vencimento', 'Seguro, multa ou imposto'], ['novo-arquivo', 'Arquivo', 'Nota, apólice ou foto']])),
   mais: () => abre('Mais', menu([['ir', 'Combustível', 'Consumo e comparação', 'combustivel'], ['ir', 'Documentos', 'Vencimentos e arquivos'], ['ir', 'Falhas', 'Sintomas anotados'], ['ir', 'Ajustes', 'Carro, avisos e cópia']])),
   ir: (_, b) => { fecha(); location.hash = '#/' + { Combustível: 'combustivel', Documentos: 'documentos', Falhas: 'falhas', Ajustes: 'ajustes' }[$('strong', b).textContent]; },
-  'novo-km': () => fKm(), km: fKm, 'novo-abastecimento': () => fAbast(), abastecimento: fAbast, 'novo-gasto': () => fGasto(), gasto: fGasto, 'nova-falha': () => fFalha(), falha: fFalha, resolver: fResolver,
+  'novo-km': () => fKm(), km: fKm, 'novo-abastecimento': () => fAbast(), abastecimento: (id) => fAbast(id), 'ler-nota': fNota, 'novo-gasto': () => fGasto(), gasto: (id) => fGasto(id), 'nova-falha': () => fFalha(), falha: fFalha, resolver: fResolver,
   'novo-vencimento': () => fVenc(), vencimento: fVenc, pagar: fPagar, 'novo-item': () => fItem(), 'editar-item': fItem, peca: verPeca, 'novo-servico': () => fServico(), servico: (id) => fServico(id), 'servico-item': (id) => fServico(null, id), historico: fHistorico,
   'novo-arquivo': () => fArquivo(), arquivo: fArquivo, carro: fCarro,
   'abrir-arquivo': async (id) => { const w = window.open('', '_blank'); try { const u = await E.api.linkArquivo(acha('arquivo', id)); if (w) { w.opener = null; w.location = u; } else location.href = u; } catch (e) { w?.close(); throw e; } },

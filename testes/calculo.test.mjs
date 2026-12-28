@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from '../site/js/calculo.js';
+import { confere } from '../supabase/functions/carro-nota/nota.js';
 import { vencimentosMG, PLANO } from '../site/js/plano.js';
 const H = '2026-12-27';
 const base = (x = {}) => ({ veiculo: { km_mes_estimado: 1000 }, km: [{ data: H, km: 79000 }], item: [], servico: [], servico_item: [], falha: [], vencimento: [], abastecimento: [], gasto: [], ...x });
@@ -47,4 +48,16 @@ test('calendario MG por final de placa', () => {
   assert.deepEqual([1, 2, 3, 6, 8, 9, 0].map((f) => vencimentosMG(f, 80000, false)[0].vence_em.slice(8)), ['15', '15', '16', '17', '18', '19', '19']);
   assert.equal(vencimentosMG(0, 80000, false)[0].valor, 3104); assert.equal(vencimentosMG(1, null, true).length, 4);
   assert.ok(PLANO.every((p) => p.intervalo_km || p.intervalo_meses));
+});
+
+test('km estimado entre leituras, sem arriscar fora delas', () => {
+  const d = base({ km: [{ data: '2026-10-01', km: 70000 }, { data: '2026-10-11', km: 71000 }] });
+  assert.equal(c.kmEm(d, '2026-10-06'), 70500); assert.equal(c.kmEm(d, '2026-10-01'), 70000); assert.equal(c.kmEm(d, '2026-09-01'), null);
+});
+test('leitura de nota: valores e codigos ruins nao passam', () => {
+  const itens = [{ id: 'a', nome: 'Óleo e filtro de óleo' }], r = { tipo: 'servico', data: '2026-12-01', km: 78000, estabelecimento: ' Oficina ', total: 300, mao_de_obra: 50, litros: null, combustivel: 'nenhum', categoria: 'Outros', descricao: null, pecas: [{ item: 1, nome: 'Troca de óleo', marca: 'Castrol', custo: 250.004, garantia_meses: 0 }, { item: 9, nome: 'Aditivo', marca: null, custo: -5, garantia_meses: null }] };
+  const x = confere({ registros: [r, { ...r, data: '2027-01-01', km: -3 }, { ...r, data: '2026-02-30', mao_de_obra: 0, pecas: [] }], observacoes: ['', 'ok'] }, itens, H);
+  assert.equal(x.registros.length, 2); assert.deepEqual(x.observacoes, ['ok']);
+  assert.deepEqual(x.registros[0].pecas, [{ item_id: 'a', nome: 'Óleo e filtro de óleo', marca: 'Castrol', custo: 250, garantia_meses: null }, { item_id: null, nome: 'Aditivo', marca: 'Aditivo', custo: 0, garantia_meses: null }]);
+  assert.equal(x.registros[0].estabelecimento, 'Oficina'); assert.equal(x.registros[1].data, null); assert.equal(x.registros[1].km, null);
 });

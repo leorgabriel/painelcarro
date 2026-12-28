@@ -95,3 +95,11 @@ export function previsao(d, hoje) {
   meses.forEach((m) => { m.combustivel = Math.max(0, m.combustivel); m.total = m.manutencao + m.documentos + m.combustivel; m.eventos.sort((a, b) => a.data.localeCompare(b.data)); });
   return { meses, total: soma(meses, (m) => m.total), semCusto: [...semCusto], combustivelMes: comb };
 }
+
+// Km provavel em uma data, pela reta entre as leituras vizinhas. Fora do periodo conhecido, nao arrisca.
+export function kmEm(d, data) {
+  const l = leituras(d), antes = l.filter((x) => x.data <= data).pop(), depois = l.find((x) => x.data >= data);
+  if (!antes || !depois) return null;
+  const dias = diasEntre(antes.data, depois.data);
+  return dias ? Math.round((antes.km + ((depois.km - antes.km) * diasEntre(antes.data, data)) / dias) / 10) * 10 : antes.km;
+}

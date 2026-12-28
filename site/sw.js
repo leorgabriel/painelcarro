@@ -1,5 +1,5 @@
-const CACHE = 'painel-polo-v2';
-const BASE = ['./', 'index.html', 'estilo.css', 'js/app.js', 'js/calculo.js', 'js/regras.js', 'js/config.js', 'js/dados.js', 'js/demo.js', 'js/plano.js', 'js/polo.js', 'vendor/supabase.js', 'fontes/archivo.woff2', 'icones/192.png', 'manifest.webmanifest'];
+const CACHE = 'painel-polo-v3';
+const BASE = ['./', 'index.html', 'estilo.css', 'js/app.js', 'js/calculo.js', 'js/regras.js', 'js/config.js', 'js/dados.js', 'js/demo.js', 'js/plano.js', 'js/polo.js', 'js/nota.js', 'img/polo.webp', 'vendor/supabase.js', 'fontes/archivo.woff2', 'icones/192.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('painel-polo-') && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 // Rede primeiro, para sempre abrir a versao nova; a copia so entra sem internet.
