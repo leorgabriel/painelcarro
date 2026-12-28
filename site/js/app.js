@@ -45,6 +45,7 @@ const ROTULO = { vencido: 'Vencido', proximo: 'Próximo', ok: 'Em dia', sem: 'Se
 const icone = (e) => new Pronto(`<svg viewBox="0 0 16 16" aria-hidden="true">${ICONES[e]}</svg>`);
 const estado = (e) => h`<span class="estado ${e}">${icone(e)}${ROTULO[e]}</span>`;
 
+const VERSAO = 7;
 const E = { api: null, d: null, hoje: hojeLocal(), copia: null, filtro: 'Todas', ano: null };
 let tempoRecado;
 function recado(t, mal) { const r = $('#recado'); r.textContent = t; r.className = mal ? 'on mal' : 'on'; clearTimeout(tempoRecado); tempoRecado = setTimeout(() => (r.className = ''), mal ? 6500 : 3000); }
@@ -265,7 +266,7 @@ function telaAjustes() {
   </div><div>
     <section style="margin-top:0"><header><h2>Seus dados</h2></header><p class="suave">Baixe uma cópia de tudo que está registrado, menos os arquivos anexados.</p><div class="acoes" style="margin-top:14px">${bt('Baixar cópia', 'exportar')}${!E.api.demo && bt('Sair da conta', 'sair')}</div></section>
     <section><header><h2>Leituras de km</h2>${bt('Nova leitura', 'novo-km')}</header><ul class="lista l-par">${ks.slice(0, 30).map((k) => h`<li><button class="abre num" data-a="km" data-id="${k.id}">${km(k.km)} km</button><span class="mini">${data(k.data)}</span></li>`)}</ul></section>
-  </div></div><p class="mini" style="margin-top:48px">Imagem do carro adaptada de <a href="https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_SEL_TSI_-_999cc_1.0_(115PS)_Petrol_-_Flash_Red_-_03-2024,_Side.jpg" target="_blank" rel="noopener noreferrer">foto de Harvey Bold</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>`;
+  </div></div><p class="mini" style="margin-top:48px">Imagem do carro adaptada de <a href="https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_SEL_TSI_-_999cc_1.0_(115PS)_Petrol_-_Flash_Red_-_03-2024,_Side.jpg" target="_blank" rel="noopener noreferrer">foto de Harvey Bold</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.<br>Versão ${VERSAO} do painel.</p>`;
 }
 
 /* ---------- formularios ---------- */
@@ -572,5 +573,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && E.
 
 const exemplo = new URLSearchParams(location.search).get('exemplo');
 E.api = exemplo === null ? criarNuvem() : criarDemo(exemplo === 'novo' ? { veiculo: null, km: [], item: [], servico: [], servico_item: [], falha: [], vencimento: [], abastecimento: [], gasto: [], arquivo: [] } : dadosDemo(E.hoje));
-if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Ao publicar, mude o numero aqui, no index.html e no sw.js (npm test confere).
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+  const sw = navigator.serviceWorker; let nova = false;
+  // Troca para a versao nova sem interromper quem esta preenchendo algo.
+  const troca = () => { if (nova && !folha.open && !document.activeElement?.matches('input, select, textarea')) location.reload(); };
+  if (sw.controller) sw.addEventListener('controllerchange', () => { nova = true; troca(); });
+  sw.register('sw.js', { updateViaCache: 'none' }).then((r) => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { troca(); r.update().catch(() => {}); } })).catch(() => {});
+}
 inicia();

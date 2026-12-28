@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as c from '../site/js/calculo.js';
 import { confere } from '../supabase/functions/carro-nota/nota.js';
 import { vencimentosMG, PLANO } from '../site/js/plano.js';
@@ -60,4 +61,11 @@ test('leitura de nota: valores e codigos ruins nao passam', () => {
   assert.equal(x.registros.length, 2); assert.deepEqual(x.observacoes, ['ok']);
   assert.deepEqual(x.registros[0].pecas, [{ item_id: 'a', nome: 'Óleo e filtro de óleo', marca: 'Castrol', custo: 250, garantia_meses: null }, { item_id: null, nome: 'Aditivo', marca: 'Aditivo', custo: 0, garantia_meses: null }]);
   assert.equal(x.registros[0].estabelecimento, 'Oficina'); assert.equal(x.registros[1].data, null); assert.equal(x.registros[1].km, null);
+});
+
+test('a versao e a mesma em todos os arquivos', () => {
+  const le = (f) => readFileSync(new URL('../site/' + f, import.meta.url), 'utf8');
+  const v = le('js/app.js').match(/const VERSAO = (\d+);/)[1];
+  assert.equal(le('sw.js').match(/painel-polo-v(\d+)/)[1], v);
+  assert.deepEqual([...le('index.html').matchAll(/\?v=(\d+)/g)].map((m) => m[1]), [v, v]);
 });
